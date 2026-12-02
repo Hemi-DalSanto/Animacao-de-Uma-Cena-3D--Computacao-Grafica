@@ -1,50 +1,56 @@
 #pragma once
-// Montagem do personagem: quais .obj formam o boneco, quem é pai de quem e onde ficam
-// as juntas (pivôs). Como o .obj não guarda ossos (Armature), cada peça é exportada
-// separada e a "articulação" é feita aqui, multiplicando as matrizes de cada peça.
-//
-// Quando o modelo do Blender chegar, normalmente só este arquivo muda:
-// ajuste os pivôs e as cores (como tirar os pivôs do Blender: assets/LEIA-ME.md).
+#include <cstddef>
 #include "Animation.h"
 #include "math3d.h"
 
 struct PartSpec {
-    const char* name;     // nome do nó na cena
-    const char* objFile;  // caminho relativo à pasta do projeto
-    const char* parent;   // nome do nó pai
-    Part channel;         // canal de animação que move a peça (Part::None = fixa no pai)
-    Vec3 pivot;           // junta (ombro, quadril...) nas coordenadas do .obj
-    Vec4 color;           // cor enviada em uColor (o modelo pode trocar pela do .mtl)
-    bool optional;        // peça decorativa: se o .obj não existir, não aparece
-    Vec3 boxCenter;       // caixa provisória desenhada enquanto o .obj não existe
-    Vec3 boxSize;
+    const char* name;
+    const char* objFile;
+    const char* parent;
+    Part channel;
+    Vec3 pivot;
+    Vec4 color;
+
+    bool optional = false;
+    Vec3 boxCenter{};
+    Vec3 boxSize{};
 };
 
-// Medidas em unidades do .obj (exportar do Blender com Y para cima, olhando para +Z,
-// pés em Y = 0). As caixas provisórias usam as mesmas medidas.
-constexpr float kCharacterScale = 1.0f;  // escala geral do personagem na cena
-constexpr float kFocusHeight = 0.9f;     // altura que a câmera de órbita mira
-constexpr float kLegLength = 0.5f;       // do quadril ao pé (usado para o pé não afundar ao andar)
-constexpr float kStrollRadius = 2.0f;    // raio do passeio em círculo
-constexpr float kStrollDegreesPerSecond = 25.0f;
+inline constexpr float kCharacterScale = 1.0f;
+inline constexpr float kLegLength = 0.49f;
+inline constexpr float kFocusHeight = 1.05f;
+inline constexpr float kStrollRadius = 2.5f;
+inline constexpr float kStrollDegreesPerSecond = 25.0f;
 
-// Os nós "personagem" (posição/escala na cena) e "raiz" (canal Part::Root) são criados
-// pela Scene antes destas peças. A ordem importa: o pai tem que vir antes do filho.
 inline const PartSpec kCharacterParts[] = {
-    // nome        arquivo                  pai      canal       pivô (junta)          cor
-    {"corpo",     "assets/corpo.obj",     "raiz",  Part::Body, {0.0f, 0.5f, 0.0f},   {0.78f, 0.80f, 0.82f, 1},
+    {"corpo",         "assets/corpo.obj",         "raiz",  Part::Body, {-0.123f, 0.5518f, 0.1278f},  {0.31f, 0.78f, 0.69f, 1.0f},
      false, {0.0f, 1.05f, 0.0f}, {0.9f, 1.1f, 0.55f}},
-    {"braco_esq", "assets/braco_esq.obj", "corpo", Part::ArmL, {0.5f, 1.3f, 0.0f},   {0.95f, 0.60f, 0.25f, 1},
+    {"braco_esq",     "assets/braco_esq.obj",     "corpo", Part::ArmL, {0.3946f, 1.4555f, 0.0409f},  {0.25f, 0.65f, 0.60f, 1.0f},
      false, {0.53f, 1.0f, 0.0f}, {0.1f, 0.6f, 0.1f}},
-    {"braco_dir", "assets/braco_dir.obj", "corpo", Part::ArmR, {-0.5f, 1.3f, 0.0f},  {0.30f, 0.55f, 0.95f, 1},
+    {"braco_dir",     "assets/braco_dir.obj",     "corpo", Part::ArmR, {-0.6974f, 1.4939f, 0.0079f}, {0.25f, 0.65f, 0.60f, 1.0f},
      false, {-0.53f, 1.0f, 0.0f}, {0.1f, 0.6f, 0.1f}},
-    {"perna_esq", "assets/perna_esq.obj", "raiz",  Part::LegL, {0.22f, 0.5f, 0.0f},  {0.95f, 0.60f, 0.25f, 1},
+    {"perna_esq",     "assets/perna_esq.obj",     "raiz",  Part::LegL, {0.0919f, 0.4952f, 0.0034f},  {0.25f, 0.55f, 0.54f, 1.0f},
      false, {0.22f, 0.25f, 0.0f}, {0.12f, 0.5f, 0.12f}},
-    {"perna_dir", "assets/perna_dir.obj", "raiz",  Part::LegR, {-0.22f, 0.5f, 0.0f}, {0.30f, 0.55f, 0.95f, 1},
+    {"perna_dir",     "assets/perna_dir.obj",     "raiz",  Part::LegR, {-0.399f, 0.4874f, -0.0036f}, {0.25f, 0.55f, 0.54f, 1.0f},
      false, {-0.22f, 0.25f, 0.0f}, {0.12f, 0.5f, 0.12f}},
-    // Peças decorativas presas ao corpo (rosto em relevo, botões...). Opcionais.
-    {"rosto",     "assets/rosto.obj",     "corpo", Part::None, {0, 0, 0},            {0.10f, 0.10f, 0.12f, 1},
+    {"rosto",         "assets/rosto.obj",         "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.76f, 0.96f, 0.82f, 1.0f},
      true, {}, {}},
-    {"detalhes",  "assets/detalhes.obj",  "corpo", Part::None, {0, 0, 0},            {0.90f, 0.85f, 0.30f, 1},
+    {"expressao",     "assets/expressao.obj",     "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.05f, 0.05f, 0.05f, 1.0f},
+     true, {}, {}},
+
+    // Botões individuais com as cores da referência do BMO
+    {"btn_fita",      "assets/btn_fita.obj",      "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.06f, 0.22f, 0.16f, 1.0f},
+     true, {}, {}},
+    {"btn_azul",      "assets/btn_azul.obj",      "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.05f, 0.12f, 0.62f, 1.0f},
+     true, {}, {}},
+    {"btn_cruz",      "assets/btn_cruz.obj",      "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.98f, 0.82f, 0.05f, 1.0f},
+     true, {}, {}},
+    {"btn_triangulo", "assets/btn_triangulo.obj", "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.05f, 0.85f, 0.92f, 1.0f},
+     true, {}, {}},
+    {"btn_verde",     "assets/btn_verde.obj",     "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.10f, 0.88f, 0.15f, 1.0f},
+     true, {}, {}},
+    {"btn_rosa",      "assets/btn_rosa.obj",      "corpo", Part::None, {0.0f, 0.0f, 0.0f},           {0.95f, 0.08f, 0.45f, 1.0f},
      true, {}, {}},
 };
+
+inline constexpr std::size_t kCharacterPartCount = sizeof(kCharacterParts) / sizeof(kCharacterParts[0]);
