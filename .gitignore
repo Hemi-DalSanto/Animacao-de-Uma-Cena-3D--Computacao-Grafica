@@ -2,3 +2,9 @@ cena3d
 capturas/
 .DS_Store
 *.o
+*.exe
+*.o
+
+*.exe
+*.o
+*.dll

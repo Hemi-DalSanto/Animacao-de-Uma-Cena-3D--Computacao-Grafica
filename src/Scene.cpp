@@ -5,6 +5,7 @@
 #include "CharacterRig.h"
 #include "Paths.h"
 #include "Primitives.h"
+#include "Model.h"
 
 // ===== Ponto de integração com o Aluno 2 =====
 // Quando a classe Model (leitor de .obj com VAO/VBO/EBO) existir, inclua "Model.h"
@@ -14,7 +15,7 @@
 // devolver nullptr, a cena desenha caixas provisórias no lugar das peças.
 static std::unique_ptr<Renderable> loadModel(const std::string& path) {
     (void)path;
-    return nullptr;
+    return std::make_unique<Model>(path);
 }
 
 int Scene::addNode(SceneNode node) {
@@ -122,6 +123,9 @@ void Scene::draw(const ShaderProgram& shader, const Mat4& view, const Mat4& proj
     shader.setMat4("uProjection", projection);
     shader.setVec3("uViewPos", eye);
     shader.setFloat("uTime", time_);
+    shader.setVec3("uLightPos", {3.0f, 5.0f, 4.0f});
+    shader.setVec3("uLightColor", {1.0f, 1.0f, 1.0f});
+    shader.setFloat("uAmbientStrength", 0.30f);
     // Aluno 2: uniforms de luz (direção/posição, cor, força da ambiente) podem ser enviados aqui.
 
     for (const SceneNode& n : nodes_) {
